@@ -1,0 +1,39 @@
+{
+  "host": "123.60.84.66:7709",
+  "steps": {
+    "tcp_connect": "ok",
+    "tcp_connect_ms": 191,
+    "run1": {
+      "handshake_ms": 385,
+      "kline_600519": {
+        "name": "Moutai",
+        "bars": 5,
+        "last_date": 20261203,
+        "last_close": 1485.0
+      },
+      "kline_000158": {
+        "name": "Changshan",
+        "bars": 5,
+        "last_date": 20261203,
+        "last_close": 22.36
+      }
+    },
+    "run2": {
+      "handshake_ms": 390,
+      "kline_600519": {
+        "name": "Moutai",
+        "bars": 5,
+        "last_date": 20261203,
+        "last_close": 1485.0
+      },
+      "kline_000158": {
+        "name": "Changshan",
+        "bars": 5,
+        "last_date": 20261203,
+        "last_close": 22.36
+      }
+    }
+  },
+  "egress_ip": "20.115.63.84",
+  "verdict": "PASS"
+}
