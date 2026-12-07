@@ -219,9 +219,6 @@
   .money{font-weight:600;white-space:nowrap}
   .money small{display:block;font-weight:400;color:var(--muted);font-size:11px}
   .pos{color:var(--green)} .neg{color:var(--green)} .inflow{color:var(--red-ink)}
-  .morewrap{padding:4px 16px 14px}
-  .morewrap.morestat{text-align:center;color:var(--muted);font-size:12.5px;padding-top:6px}
-  .morebtn{width:100%;border:1px solid var(--line);background:var(--surface2);color:var(--ink);border-radius:8px;min-height:42px;font-size:13.5px}
 
   /* quantitative association table */
   .corrnote{padding:0 16px 8px;color:var(--muted);font-size:12px;line-height:1.6}
@@ -552,7 +549,7 @@ function keyOf(s){ return s.c+"|"+s.p; }
 var state={
   date: DATA.dates[DATA.dates.length-1],
   plate:null, concept:false, stockKey:null, originKey:null,
-  filter:"all", expanded:false, reasonKeys:{}, scrollToSel:false,
+  filter:"all", reasonKeys:{}, scrollToSel:false,
   calOpen:false, calY:null, calM:null, net:false, deepLink:null
 };
 function day(){ return DATA.days[state.date]; }
@@ -829,15 +826,7 @@ function timelineHTML(list, plate){
   }
   var filtered=applyFilter(state.filter);
   var counts={all:applyFilter("all").length, first:applyFilter("first").length, second:applyFilter("second").length, high:applyFilter("high").length, broken:applyFilter("broken").length};
-  var limit=6, showAll=state.expanded||filtered.length<=limit;
-  var visible=showAll?filtered:filtered.slice(0,limit);
-  // Collapsed state is strictly min(6, filtered.length) rows for EVERY
-  // filter (全部/首板/2板/3板以上/炸板, 炸板 rows included in the same
-  // ordering) — no extra row is appended for the selected stock, so the
-  // rendered count always equals that minimum.
-  // Stock rows actually rendered below (expanded reason rows are extra <tr>s
-  // and are NOT counted) — every "已显示 N 只" on the page uses this number.
-  var rendered=visible.length;
+  var visible=filtered;
   var h='<div class="filters" role="group" aria-label="梯队筛选">'
     +'<button type="button" class="fchip'+(state.filter==="all"?" on":"")+'" data-act="filter" data-f="all">全部 '+counts.all+'</button>'
     +'<button type="button" class="fchip'+(state.filter==="first"?" on":"")+'" data-act="filter" data-f="first">首板 '+counts.first+'</button>'
@@ -891,9 +880,6 @@ function timelineHTML(list, plate){
   });
   h+='</tbody></table></div>';
   }
-  if(filtered.length>rendered) h+='<div class="morewrap"><button type="button" class="morebtn" data-act="expand-timeline">展开全部 '+filtered.length+' 只（已显示 '+rendered+' 只）</button></div>';
-  else if(state.expanded&&filtered.length>limit) h+='<div class="morewrap"><button type="button" class="morebtn" data-act="collapse-timeline">收起，只看前 '+limit+' 只（已显示 '+rendered+' 只）</button></div>';
-  else if(rendered>0) h+='<div class="morewrap morestat">已显示 '+rendered+' 只</div>';
   return h;
 }
 function stockHistory(code){
@@ -2148,7 +2134,7 @@ document.addEventListener("click",function(e){
     var tid=t.getAttribute("data-code");
     if(tid){
       stopStarMap();
-      state.net=false; state.concept=false; state.stockKey=null; state.originKey=null; state.filter="all"; state.expanded=false;
+      state.net=false; state.concept=false; state.stockKey=null; state.originKey=null; state.filter="all";
       if(!themeNameById(tid)){
         /* 星空图主题在当前日期查不到时，切到它最近出现的日期再打开（与深度链接同口径） */
         for(var di=DATA.dates.length-1; di>=0; di--){
@@ -2169,32 +2155,30 @@ document.addEventListener("click",function(e){
   else if(act==="cal-day"){
     var cd=t.getAttribute("data-date");
     if(!cd||cd===state.date){ closeCal(); return; }
-    state.date=cd; state.plate=null; state.concept=false; state.stockKey=null; state.originKey=null; state.filter="all"; state.expanded=false; state.reasonKeys={};
+    state.date=cd; state.plate=null; state.concept=false; state.stockKey=null; state.originKey=null; state.filter="all"; state.reasonKeys={};
     document.getElementById("searchInput").value=""; renderSearch("");
     closeCal();
     renderAll(); window.scrollTo({top:0});
   }
-  else if(act==="home"){ state.plate=defaultGroupId(); state.concept=false; state.stockKey=null; state.originKey=null; state.filter="all"; state.expanded=false; renderPlates(); renderMain(); if(window.innerWidth<=860) window.scrollTo({top:0}); }
-  else if(act==="plate"){ state.plate=t.getAttribute("data-code"); state.concept=false; state.stockKey=null; state.originKey=null; state.filter="all"; state.expanded=false; renderPlates(); renderMain(); document.getElementById("mainView").scrollIntoView({block:"start"}); }
-  else if(act==="concept"){ state.concept=true; state.plate=t.getAttribute("data-code"); state.stockKey=null; state.originKey=null; state.filter="all"; state.expanded=false; renderPlates(); renderMain(); document.getElementById("mainView").scrollIntoView({block:"start"}); }
-  else if(act==="rel-plate"){ state.originKey=state.stockKey; state.plate=t.getAttribute("data-code"); state.concept=false; state.stockKey=null; state.filter="all"; state.expanded=false; renderPlates(); renderMain(); document.getElementById("mainView").scrollIntoView({block:"start"}); }
+  else if(act==="home"){ state.plate=defaultGroupId(); state.concept=false; state.stockKey=null; state.originKey=null; state.filter="all"; renderPlates(); renderMain(); if(window.innerWidth<=860) window.scrollTo({top:0}); }
+  else if(act==="plate"){ state.plate=t.getAttribute("data-code"); state.concept=false; state.stockKey=null; state.originKey=null; state.filter="all"; renderPlates(); renderMain(); document.getElementById("mainView").scrollIntoView({block:"start"}); }
+  else if(act==="concept"){ state.concept=true; state.plate=t.getAttribute("data-code"); state.stockKey=null; state.originKey=null; state.filter="all"; renderPlates(); renderMain(); document.getElementById("mainView").scrollIntoView({block:"start"}); }
+  else if(act==="rel-plate"){ state.originKey=state.stockKey; state.plate=t.getAttribute("data-code"); state.concept=false; state.stockKey=null; state.filter="all"; renderPlates(); renderMain(); document.getElementById("mainView").scrollIntoView({block:"start"}); }
   else if(act==="back-stock"){ if(state.originKey){ state.stockKey=state.originKey; var o=findStock(state.stockKey); if(o) state.plate=groupIdOf(o); state.concept=false; state.originKey=null; state.scrollToSel=true; renderPlates(); renderMain(); } }
   else if(act==="stock"){
     var k=t.getAttribute("data-key"), s=findStock(k); if(!s) return;
-    state.stockKey=k; state.plate=groupIdOf(s); state.concept=false; state.originKey=null; state.filter="all"; state.expanded=false; state.scrollToSel=true;
+    state.stockKey=k; state.plate=groupIdOf(s); state.concept=false; state.originKey=null; state.filter="all"; state.scrollToSel=true;
     renderPlates(); renderMain();
     if(window.innerWidth<=860) document.getElementById("mainView").scrollIntoView({block:"start"});
   }
-  else if(act==="filter"){ state.filter=t.getAttribute("data-f"); state.expanded=false; renderMain(); }
-  else if(act==="expand-timeline"){ state.expanded=true; renderMain(); }
-  else if(act==="collapse-timeline"){ state.expanded=false; renderMain(); }
+  else if(act==="filter"){ state.filter=t.getAttribute("data-f"); renderMain(); }
   else if(act==="toggle-row"){ var rk=t.getAttribute("data-key"); if(!rk) return; if(state.reasonKeys[rk]) delete state.reasonKeys[rk]; else state.reasonKeys[rk]=1; renderMain(); }
   else if(act==="jump-date"){
     var d=t.getAttribute("data-date"), code=t.getAttribute("data-code");
     state.date=d;
     var ss=DATA.days[d].stocks.filter(function(x){return x.c===code;}); if(!ss.length) ss=(DATA.days[d].broken||[]).filter(function(x){return x.c===code;});
     if(ss.length){ state.stockKey=keyOf(ss[0]); state.plate=groupIdOf(ss[0]); state.concept=false; } else { state.stockKey=null; state.plate=null; state.concept=false; }
-    state.originKey=null; state.filter="all"; state.expanded=(ss.length?selBeyondLimit(ss[0]):false); state.scrollToSel=true;
+    state.originKey=null; state.filter="all"; state.scrollToSel=true;
     document.getElementById("searchInput").value=""; renderSearch("");
     renderAll();
   }
@@ -2262,22 +2246,12 @@ function deepLinkRaw(){
   try{ v=sFromText(window.name||""); if(v) return v; }catch(e){}
   return "";
 }
-function selBeyondLimit(stock){
-  /* 时间线折叠时只渲染前 6 行：目标股排在第 7 名及以后时先展开整表，否则它的行
-     根本不在 DOM 里，高亮与滚动定位都无从谈起（须在 state.date 切到目标日后调用） */
-  if(!stock) return false;
-  var gid=groupIdOf(stock); if(!gid) return false;
-  var list=timelineOfPlate(gid);
-  for(var i=0;i<list.length;i++){ if(keyOf(list[i])===keyOf(stock)) return i>=6; }
-  return false;
-}
 function openStockOnDate(dateStr, stock, viaLink){
   /* 与「跳日期打开个股」(jump-date) 同一条打开路径：先切日期，再按 keyOf/groupIdOf 打开个股联动视图 */
   state.date=dateStr;
   state.stockKey=keyOf(stock);
   state.plate=groupIdOf(stock);
   state.concept=false; state.originKey=null; state.filter="all";
-  state.expanded=selBeyondLimit(stock);
   state.scrollToSel=true;
   state.deepLink=viaLink?{key:state.stockKey}:null;
   /* 与手动在搜索框输入股票名称等效：回填股名、结果区同步展示该日命中，而不是清掉搜索框 */
